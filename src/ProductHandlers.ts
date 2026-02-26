@@ -1,0 +1,36 @@
+import { Product } from "generated";
+import { bytes16ToUuid, toProductId } from "./utils";
+
+Product.ProductRegistered.handler(async ({ event, context }) => {
+    const productUuid = bytes16ToUuid(String(event.params.productUuid));
+    const tokenId = BigInt(event.params.productUuid);
+    const id = toProductId(event.chainId, tokenId);
+
+    context.Product.set({
+        id,
+        chainId: event.chainId,
+        entity: String(event.params.entity).toLowerCase(),
+        productUuid,
+        tokenId,
+        metadataUri: event.params.metadataUri,
+        name: event.params.name || undefined,
+        txHash: event.transaction.hash,
+        blockTimestamp: BigInt(event.block.timestamp),
+    });
+});
+
+Product.ProductMetadataUpdated.handler(async ({ event, context }) => {
+    const tokenId = BigInt(event.params.productUuid);
+    const id = toProductId(event.chainId, tokenId);
+
+    const existing = await context.Product.get(id);
+    if (!existing) {
+        return;
+    }
+
+    context.Product.set({
+        ...existing,
+        metadataUri: event.params.metadataUri,
+        name: event.params.name || existing.name,
+    });
+});

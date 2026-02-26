@@ -1,0 +1,127 @@
+# Entity registry — registered on-chain entities
+type Entity {
+  # id: entityAccountAddress (lowercase)
+  id: ID!
+  # chainId: chain ID where this entity was registered
+  chainId: Int! @index
+  # owner: wallet address that owns this entity
+  owner: String! @index
+  # metadataUri: IPFS URI for entity metadata
+  metadataUri: String!
+  # name: entity name (from event params, no IPFS fetch needed)
+  name: String @index
+  # txHash: transaction hash of registration
+  txHash: String!
+  # blockTimestamp: when the entity was registered
+  blockTimestamp: BigInt! @index
+  # blockNumber: block number of registration
+  blockNumber: BigInt!
+}
+
+# Soulbound product NFTs — products registered on-chain
+type Product {
+  # id: chainId-tokenId
+  id: ID!
+  # chainId: chain ID where this product was registered
+  chainId: Int! @index
+  # entity: entityAccountAddress that owns this product
+  entity: String! @index
+  # productUuid: UUID of the product (bytes16 → UUID string)
+  productUuid: String! @index
+  # tokenId: on-chain token ID (uint256)
+  tokenId: BigInt! @index
+  # metadataUri: IPFS URI for product metadata
+  metadataUri: String!
+  # name: product name (from event params)
+  name: String @index
+  # txHash: transaction hash of registration
+  txHash: String!
+  # blockTimestamp: when the product was registered
+  blockTimestamp: BigInt! @index
+}
+
+# Production batches — ERC1155 tokens representing production lots
+type ProductionBatch {
+  # id: chainId-batchTokenId
+  id: ID!
+  # chainId: chain ID where this production occurred
+  chainId: Int! @index
+  # entity: entityAccountAddress that produced this batch
+  entity: String! @index
+  # productionUuid: UUID of the production (bytes16 → UUID string)
+  productionUuid: String! @index
+  # productUuid: UUID of the product being produced
+  productUuid: String! @index
+  # batchTokenId: on-chain ERC1155 token ID
+  batchTokenId: BigInt! @index
+  # quantity: number of units produced
+  quantity: BigInt!
+  # metadataUri: IPFS URI for production tracking data
+  metadataUri: String!
+  # inputTokenIds: ERC1155 token IDs of consumed input batches
+  inputTokenIds: String!
+  # inputAmounts: amounts burned for each input batch
+  inputAmounts: String!
+  # inputIngredientUuids: UUIDs of input ingredients (from ProductionIngredients event)
+  inputIngredientUuids: String!
+  # txHash: transaction hash
+  txHash: String!
+  # blockTimestamp: when the production occurred
+  blockTimestamp: BigInt! @index
+}
+
+# On-chain orders — purchase requests from consumer to supplier
+type Order {
+  # id: chainId-orderId
+  id: ID!
+  # chainId: chain ID where the order was created
+  chainId: Int! @index
+  # orderId: on-chain order ID
+  orderId: BigInt! @index
+  # consumer: entityAccountAddress of the consumer
+  consumer: String! @index
+  # supplier: entityAccountAddress of the supplier
+  supplier: String! @index
+  # orderUuid: UUID of the order (bytes16 → UUID string)
+  orderUuid: String! @index
+  # status: open, proposed, fulfilled, cancelled
+  status: String! @index
+  # productUuids: JSON array of product UUIDs in the order
+  productUuids: String!
+  # quantities: JSON array of quantities for each product
+  quantities: String!
+  # activeFulfillmentId: current active fulfillment ID (if any)
+  activeFulfillmentId: BigInt
+  # txHash: transaction hash
+  txHash: String!
+  # blockTimestamp: when the order was created
+  blockTimestamp: BigInt! @index
+}
+
+# Fulfillments — supplier proposals to fulfill orders
+type Fulfillment {
+  # id: chainId-fulfillmentId
+  id: ID!
+  # chainId: chain ID where the fulfillment was proposed
+  chainId: Int! @index
+  # fulfillmentId: on-chain fulfillment ID
+  fulfillmentId: BigInt! @index
+  # orderId: on-chain order ID being fulfilled
+  orderId: BigInt! @index
+  # supplier: entityAccountAddress of the supplier
+  supplier: String! @index
+  # consumer: entityAccountAddress of the consumer
+  consumer: String! @index
+  # status: proposed, accepted, rejected, cancelled, expired
+  status: String! @index
+  # batchTokenIds: JSON array of ERC1155 token IDs in the fulfillment
+  batchTokenIds: String!
+  # batchAmounts: JSON array of amounts for each batch
+  batchAmounts: String!
+  # proposedAt: timestamp when the fulfillment was proposed
+  proposedAt: BigInt
+  # txHash: transaction hash
+  txHash: String!
+  # blockTimestamp: when the fulfillment was proposed
+  blockTimestamp: BigInt! @index
+}
