@@ -25,7 +25,7 @@ Visit http://localhost:8080 for the GraphQL Playground (local password: `testing
 
 ## Regenerate types
 
-After changing `config-staging.yaml` or `schema.graphql`:
+After changing `config.yaml` or `schema.graphql`:
 
 ```bash
 pnpm codegen
@@ -39,7 +39,7 @@ pnpm test
 
 ## Deployment
 
-Mirror this repo to GitHub for Envio hosted service deployment. Update contract addresses and start blocks in `config-staging.yaml` / `config-production.yaml` after deploying contracts.
+Mirror this repo to GitHub for Envio hosted service deployment. Update contract addresses and start blocks in `config.yaml` after deploying contracts.
 
 ## Pre-requisites
 

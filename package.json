@@ -7,7 +7,7 @@
     "watch": "tsc --watch",
     "mocha": "ts-mocha test/**/*.ts",
     "codegen": "envio codegen",
-    "dev": "envio dev --config config-staging.yaml",
+    "dev": "envio dev",
     "start": "envio start",
     "test": "pnpm mocha"
   },
