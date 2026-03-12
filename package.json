@@ -1,6 +1,6 @@
 {
   "name": "supply-chain-envio-indexer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "scripts": {
     "clean": "tsc --clean",
     "build": "tsc --build",
