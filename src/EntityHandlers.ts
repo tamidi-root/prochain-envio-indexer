@@ -30,5 +30,7 @@ Entity.EntityMetadataUpdated.handler(async ({ event, context }) => {
         ...existing,
         metadataUri: event.params.metadataUri,
         name: event.params.name || existing.name,
+        blockTimestamp: BigInt(event.block.timestamp),
+        blockNumber: BigInt(event.block.number),
     });
 });

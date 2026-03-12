@@ -84,7 +84,10 @@ describe("Entity Handlers", () => {
             assert.equal(entity.metadataUri, "ipfs://QmNew");
             //-- Original fields should be preserved
             assert.equal(entity.owner, ownerAddress.toLowerCase());
-            assert.equal(entity.txHash, "0xreg");
+            //-- Block info and txHash should be updated to the new event
+            assert.equal(entity.txHash, "0xupd");
+            assert.equal(entity.blockTimestamp, 2000000n);
+            assert.equal(entity.blockNumber, 2000n);
         });
     });
 });
