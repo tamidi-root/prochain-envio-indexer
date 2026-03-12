@@ -10,6 +10,7 @@ Entity.EntityRegistered.handler(async ({ event, context }) => {
         chainId: event.chainId,
         owner: String(event.params.owner).toLowerCase(),
         metadataUri: event.params.metadataUri,
+        peerUrl: event.params.peerUrl,
         name: event.params.name || undefined,
         txHash: event.transaction.hash,
         blockTimestamp: BigInt(event.block.timestamp),
@@ -30,6 +31,7 @@ Entity.EntityMetadataUpdated.handler(async ({ event, context }) => {
         ...existing,
         metadataUri: event.params.metadataUri,
         name: event.params.name || existing.name,
+        peerUrl: event.params.peerUrl,
         blockTimestamp: BigInt(event.block.timestamp),
         blockNumber: BigInt(event.block.number),
     });

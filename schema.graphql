@@ -8,6 +8,8 @@ type Entity {
   owner: String! @index
   # metadataUri: IPFS URI for entity metadata
   metadataUri: String!
+  # peerUrl: Offchain peer URL for P2P communication
+  peerUrl: String!
   # name: entity name (from event params, no IPFS fetch needed)
   name: String @index
   # txHash: transaction hash of registration
