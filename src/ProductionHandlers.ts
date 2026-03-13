@@ -1,9 +1,9 @@
 import { Production } from "generated";
 import {
-    bytes16ToUuid,
+    bytes32ToUuid,
     uint256ToUuid,
     bigintArrayToJson,
-    bytes16ArrayToUuidJson,
+    bytes32ArrayToUuidJson,
     toProductionBatchId,
     toOrderId,
     toFulfillmentId,
@@ -14,8 +14,8 @@ import {
 Production.ProductionExecuted.handler(async ({ event, context }) => {
     const batchTokenId = event.params.batchTokenId;
     const id = toProductionBatchId(event.chainId, batchTokenId);
-    const productionUuid = bytes16ToUuid(String(event.params.productionUuid));
-    const productUuid = bytes16ToUuid(String(event.params.productUuid));
+    const productionUuid = bytes32ToUuid(String(event.params.productionUuid));
+    const productUuid = bytes32ToUuid(String(event.params.productUuid));
 
     context.ProductionBatch.set({
         id,
@@ -47,7 +47,7 @@ Production.ProductionIngredients.handler(async ({ event, context }) => {
 
     context.ProductionBatch.set({
         ...existing,
-        inputIngredientUuids: bytes16ArrayToUuidJson(uuids),
+        inputIngredientUuids: bytes32ArrayToUuidJson(uuids),
     });
 });
 
@@ -56,9 +56,9 @@ Production.ProductionIngredients.handler(async ({ event, context }) => {
 Production.OrderCreated.handler(async ({ event, context }) => {
     const orderId = event.params.orderId;
     const id = toOrderId(event.chainId, orderId);
-    const orderUuid = bytes16ToUuid(String(event.params.orderUuid));
+    const orderUuid = bytes32ToUuid(String(event.params.orderUuid));
 
-    const productUuids = (event.params.productUuids as readonly string[]).map((b) => bytes16ToUuid(b));
+    const productUuids = (event.params.productUuids as readonly string[]).map((b) => bytes32ToUuid(b));
     const quantities = (event.params.quantities as readonly bigint[]).map((q) => q.toString());
 
     context.Order.set({

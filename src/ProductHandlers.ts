@@ -1,8 +1,8 @@
 import { Product } from "generated";
-import { bytes16ToUuid, toProductId } from "./utils";
+import { bytes32ToUuid, toProductId } from "./utils";
 
 Product.ProductRegistered.handler(async ({ event, context }) => {
-    const productUuid = bytes16ToUuid(String(event.params.productUuid));
+    const productUuid = bytes32ToUuid(String(event.params.productUuid));
     const tokenId = BigInt(event.params.productUuid);
     const id = toProductId(event.chainId, tokenId);
 

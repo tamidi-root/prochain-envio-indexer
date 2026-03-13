@@ -1,12 +1,13 @@
 /**
- * Convert a bytes16 hex string (from Solidity event) to a UUID v4 string.
- * Input: "0x550e8400e29b41d4a716446655440000" (34 chars with 0x prefix)
+ * Convert a bytes32 hex string (from Solidity event) to a UUID v4 string.
+ * Input: "0x550e8400e29b41d4a71644665544000000000000000000000000000000000000" (66 chars with 0x prefix)
  * Output: "550e8400-e29b-41d4-a716-446655440000"
+ * UUID occupies the first 16 bytes (32 hex chars); remaining bytes are ignored.
  */
-export function bytes16ToUuid(bytes: string): string {
+export function bytes32ToUuid(bytes: string): string {
     const hex = bytes.startsWith("0x") ? bytes.slice(2) : bytes;
-    const padded = hex.padStart(32, "0");
-    return `${padded.slice(0, 8)}-${padded.slice(8, 12)}-${padded.slice(12, 16)}-${padded.slice(16, 20)}-${padded.slice(20)}`;
+    const uuid = hex.slice(0, 32).padStart(32, "0");
+    return `${uuid.slice(0, 8)}-${uuid.slice(8, 12)}-${uuid.slice(12, 16)}-${uuid.slice(16, 20)}-${uuid.slice(20, 32)}`;
 }
 
 /**
@@ -34,10 +35,10 @@ export function stringArrayToJson(arr: readonly string[]): string {
 }
 
 /**
- * Convert an array of bytes16 values to a JSON array of UUID strings.
+ * Convert an array of bytes32 values to a JSON array of UUID strings.
  */
-export function bytes16ArrayToUuidJson(arr: readonly string[]): string {
-    return JSON.stringify(arr.map((b) => bytes16ToUuid(b)));
+export function bytes32ArrayToUuidJson(arr: readonly string[]): string {
+    return JSON.stringify(arr.map((b) => bytes32ToUuid(b)));
 }
 
 /**

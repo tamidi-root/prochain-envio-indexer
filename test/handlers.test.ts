@@ -94,8 +94,8 @@ describe("Entity Handlers", () => {
 
 describe("Product Handlers", () => {
     const entityAddress = Addresses.mockAddresses[0];
-    // A mock bytes16 product UUID
-    const productUuidBytes16 = "0x550e8400e29b41d4a716446655440000";
+    // A mock bytes32 product UUID (UUID in high 128 bits, zero-padded)
+    const productUuidBytes32 = "0x550e8400e29b41d4a71644665544000000000000000000000000000000000000";
 
     describe("ProductRegistered", () => {
         it("should create Product with UUID conversion", async () => {
@@ -103,7 +103,7 @@ describe("Product Handlers", () => {
 
             const mockEvent = Product.ProductRegistered.createMockEvent({
                 entity: entityAddress,
-                productUuid: productUuidBytes16,
+                productUuid: productUuidBytes32,
                 name: "Organic Flour",
                 metadataUri: "ipfs://QmProduct123",
                 mockEventData: {
@@ -118,7 +118,7 @@ describe("Product Handlers", () => {
                 mockDb,
             });
 
-            const tokenId = BigInt(productUuidBytes16);
+            const tokenId = BigInt(productUuidBytes32);
             const productId = `${mockEvent.chainId}-${tokenId.toString()}`;
             const product = result.entities.Product.get(productId);
 
@@ -138,7 +138,7 @@ describe("Product Handlers", () => {
             //-- Register first
             const regEvent = Product.ProductRegistered.createMockEvent({
                 entity: entityAddress,
-                productUuid: productUuidBytes16,
+                productUuid: productUuidBytes32,
                 name: "Old Flour",
                 metadataUri: "ipfs://QmOld",
                 mockEventData: {
@@ -156,7 +156,7 @@ describe("Product Handlers", () => {
             //-- Update
             const updateEvent = Product.ProductMetadataUpdated.createMockEvent({
                 entity: entityAddress,
-                productUuid: productUuidBytes16,
+                productUuid: productUuidBytes32,
                 name: "Premium Flour",
                 metadataUri: "ipfs://QmNew",
                 mockEventData: {
@@ -171,7 +171,7 @@ describe("Product Handlers", () => {
                 mockDb: dbAfterReg,
             });
 
-            const tokenId = BigInt(productUuidBytes16);
+            const tokenId = BigInt(productUuidBytes32);
             const productId = `${updateEvent.chainId}-${tokenId.toString()}`;
             const product = result.entities.Product.get(productId);
 
@@ -194,8 +194,8 @@ describe("Production Handlers", () => {
             const mockEvent = Production.ProductionExecuted.createMockEvent({
                 batchTokenId: 12345n,
                 producer: producerAddress,
-                productionUuid: "0x11111111111111111111111111111111",
-                productUuid: "0x22222222222222222222222222222222",
+                productionUuid: "0x1111111111111111111111111111111100000000000000000000000000000000",
+                productUuid: "0x2222222222222222222222222222222200000000000000000000000000000000",
                 quantity: 100n,
                 inputTokenIds: [1n, 2n],
                 inputAmounts: [50n, 30n],
@@ -236,8 +236,8 @@ describe("Production Handlers", () => {
             const execEvent = Production.ProductionExecuted.createMockEvent({
                 batchTokenId: 12345n,
                 producer: producerAddress,
-                productionUuid: "0x11111111111111111111111111111111",
-                productUuid: "0x22222222222222222222222222222222",
+                productionUuid: "0x1111111111111111111111111111111100000000000000000000000000000000",
+                productUuid: "0x2222222222222222222222222222222200000000000000000000000000000000",
                 quantity: 100n,
                 inputTokenIds: [1n],
                 inputAmounts: [50n],
@@ -257,7 +257,7 @@ describe("Production Handlers", () => {
             //-- Then add ingredients
             const ingredEvent = Production.ProductionIngredients.createMockEvent({
                 batchTokenId: 12345n,
-                inputIngredientUuids: ["0x33333333333333333333333333333333"],
+                inputIngredientUuids: ["0x3333333333333333333333333333333300000000000000000000000000000000"],
                 mockEventData: {
                     block: { number: 5000, timestamp: 5000000 },
                     logIndex: 1,
@@ -289,8 +289,8 @@ describe("Production Handlers", () => {
                 orderId: 1n,
                 consumer: consumerAddress,
                 supplier: supplierAddress,
-                orderUuid: "0x44444444444444444444444444444444",
-                productUuids: ["0x55555555555555555555555555555555"],
+                orderUuid: "0x4444444444444444444444444444444400000000000000000000000000000000",
+                productUuids: ["0x5555555555555555555555555555555500000000000000000000000000000000"],
                 quantities: [10n],
                 mockEventData: {
                     block: { number: 6000, timestamp: 6000000 },
@@ -342,8 +342,8 @@ describe("Production Handlers", () => {
                 orderId: 1n,
                 consumer: consumerAddress,
                 supplier: supplierAddress,
-                orderUuid: "0x44444444444444444444444444444444",
-                productUuids: ["0x55555555555555555555555555555555"],
+                orderUuid: "0x4444444444444444444444444444444400000000000000000000000000000000",
+                productUuids: ["0x5555555555555555555555555555555500000000000000000000000000000000"],
                 quantities: [10n],
                 mockEventData: {
                     block: { number: 6000, timestamp: 6000000 },
@@ -441,8 +441,8 @@ describe("Production Handlers", () => {
                 orderId: 2n,
                 consumer: consumerAddress,
                 supplier: supplierAddress,
-                orderUuid: "0x66666666666666666666666666666666",
-                productUuids: ["0x77777777777777777777777777777777"],
+                orderUuid: "0x6666666666666666666666666666666600000000000000000000000000000000",
+                productUuids: ["0x7777777777777777777777777777777700000000000000000000000000000000"],
                 quantities: [5n],
                 mockEventData: {
                     block: { number: 10000, timestamp: 10000000 },
