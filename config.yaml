@@ -57,11 +57,11 @@ address_format: lowercase
 
 networks:
   - id: 84532 # Base Sepolia
-    start_block: 38191323
+    start_block: 38826900
     contracts:
       - name: Entity
-        address: "0x2fE13fB4BC4ebBaC665Aa0707AF61f87c5fF41E3"
+        address: "0xfDff9FF536f7e9fcF1009Ea752BE999fa3335279"
       - name: Product
-        address: "0x71298b3e69AB4228908982703dC37d60A4056b74"
+        address: "0xdfc3988E84f4F3c93356FD2EEE54c26A1119473d"
       - name: Production
-        address: "0x5CC024cd4E8a49Bc939D35e7C051f3600fadf970"
+        address: "0x4e76D5a2028D38FDdA7fD1E659570991E15C2a34"

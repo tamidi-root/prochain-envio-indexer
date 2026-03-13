@@ -28,9 +28,9 @@ type Product {
   chainId: Int! @index
   # entity: entityAccountAddress that owns this product
   entity: String! @index
-  # productUuid: UUID of the product (bytes32 → UUID string)
+  # productUuid: UUID of the product (bytes16 → UUID string)
   productUuid: String! @index
-  # tokenId: on-chain token ID (uint256)
+  # tokenId: on-chain token ID (uint256(uint128(productUuid)))
   tokenId: BigInt! @index
   # metadataUri: IPFS URI for product metadata
   metadataUri: String!
@@ -50,9 +50,9 @@ type ProductionBatch {
   chainId: Int! @index
   # entity: entityAccountAddress that produced this batch
   entity: String! @index
-  # productionUuid: UUID of the production (bytes32 → UUID string)
+  # productionUuid: UUID of the production (bytes16 → UUID string)
   productionUuid: String! @index
-  # productUuid: UUID of the product being produced
+  # productUuid: UUID of the product being produced (bytes16 → UUID string)
   productUuid: String! @index
   # batchTokenId: on-chain ERC1155 token ID
   batchTokenId: BigInt! @index
@@ -66,6 +66,8 @@ type ProductionBatch {
   inputAmounts: String!
   # inputIngredientUuids: UUIDs of input ingredients (from ProductionIngredients event)
   inputIngredientUuids: String!
+  # expirationDate: unix timestamp (seconds), 0 = no expiry
+  expirationDate: BigInt!
   # txHash: transaction hash
   txHash: String!
   # blockTimestamp: when the production occurred
@@ -84,7 +86,7 @@ type Order {
   consumer: String! @index
   # supplier: entityAccountAddress of the supplier
   supplier: String! @index
-  # orderUuid: UUID of the order (bytes32 → UUID string)
+  # orderUuid: UUID of the order (bytes16 → UUID string)
   orderUuid: String! @index
   # status: open, proposed, fulfilled, cancelled
   status: String! @index

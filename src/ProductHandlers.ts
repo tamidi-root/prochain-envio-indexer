@@ -1,9 +1,9 @@
 import { Product } from "generated";
-import { bytes32ToUuid, toProductId } from "./utils";
+import { bytes16ToUuid, toProductId } from "./utils";
 
 Product.ProductRegistered.handler(async ({ event, context }) => {
-    const productUuid = bytes32ToUuid(String(event.params.productUuid));
-    const tokenId = BigInt(event.params.productUuid);
+    const productUuid = bytes16ToUuid(String(event.params.productUuid));
+    const tokenId = BigInt.asUintN(128, BigInt(event.params.productUuid));
     const id = toProductId(event.chainId, tokenId);
 
     context.Product.set({
@@ -20,7 +20,7 @@ Product.ProductRegistered.handler(async ({ event, context }) => {
 });
 
 Product.ProductMetadataUpdated.handler(async ({ event, context }) => {
-    const tokenId = BigInt(event.params.productUuid);
+    const tokenId = BigInt.asUintN(128, BigInt(event.params.productUuid));
     const id = toProductId(event.chainId, tokenId);
 
     const existing = await context.Product.get(id);
