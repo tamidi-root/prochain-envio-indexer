@@ -62,3 +62,17 @@ export function toOrderId(chainId: number, orderId: bigint): string {
 export function toFulfillmentId(chainId: number, fulfillmentId: bigint): string {
     return `${chainId}-${fulfillmentId.toString()}`;
 }
+
+export function toTokenBalanceId(chainId: number, entity: string, productUuid: string): string {
+    return `${chainId}-${entity.toLowerCase()}-${productUuid}`;
+}
+
+/**
+ * Extract the product UUID from a composite ERC1155 token ID.
+ * Token ID = (productUuid << 128) | productionUuid
+ * Upper 128 bits = product UUID.
+ */
+export function extractProductUuidFromTokenId(tokenId: bigint): string {
+    const productPart = tokenId >> 128n;
+    return uint128ToUuid(productPart);
+}

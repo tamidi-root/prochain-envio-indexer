@@ -74,6 +74,22 @@ type ProductionBatch {
   blockTimestamp: BigInt! @index
 }
 
+# Token balances — current ERC1155 balance per entity per product (aggregated across batches)
+type TokenBalance {
+  # id: chainId-entity-productUuid
+  id: ID!
+  # chainId: chain ID
+  chainId: Int! @index
+  # entity: entityAccountAddress
+  entity: String! @index
+  # productUuid: UUID of the product (derived from upper 128 bits of token ID)
+  productUuid: String! @index
+  # currentBalance: current total balance across all batch tokens of this product
+  currentBalance: BigInt!
+  # highWaterMark: maximum balance ever reached for this product by this entity
+  highWaterMark: BigInt!
+}
+
 # On-chain orders — purchase requests from consumer to supplier
 type Order {
   # id: chainId-orderId

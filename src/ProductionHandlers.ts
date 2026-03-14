@@ -6,7 +6,11 @@ import {
     toProductionBatchId,
     toOrderId,
     toFulfillmentId,
+    toTokenBalanceId,
+    extractProductUuidFromTokenId,
 } from "./utils";
+
+const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 
 //-- Production Events
 
@@ -242,5 +246,65 @@ Production.FulfillmentExpired.handler(async ({ event, context }) => {
             status: "open",
             activeFulfillmentId: undefined,
         });
+    }
+});
+
+//-- ERC1155 Transfer Events → TokenBalance tracking
+
+async function updateTokenBalance(
+    context: any,
+    chainId: number,
+    entity: string,
+    productUuid: string,
+    delta: bigint,
+) {
+    const entityLower = entity.toLowerCase();
+    const id = toTokenBalanceId(chainId, entityLower, productUuid);
+    const existing = await context.TokenBalance.get(id);
+
+    const currentBalance = (existing?.currentBalance ?? 0n) + delta;
+    const highWaterMark = existing?.highWaterMark ?? 0n;
+
+    context.TokenBalance.set({
+        id,
+        chainId,
+        entity: entityLower,
+        productUuid,
+        currentBalance,
+        highWaterMark: currentBalance > highWaterMark ? currentBalance : highWaterMark,
+    });
+}
+
+Production.TransferSingle.handler(async ({ event, context }) => {
+    const from = String(event.params.from);
+    const to = String(event.params.to);
+    const tokenId = event.params.id;
+    const amount = event.params.value;
+    const productUuid = extractProductUuidFromTokenId(tokenId);
+
+    if (from !== ZERO_ADDRESS) {
+        await updateTokenBalance(context, event.chainId, from, productUuid, -amount);
+    }
+    if (to !== ZERO_ADDRESS) {
+        await updateTokenBalance(context, event.chainId, to, productUuid, amount);
+    }
+});
+
+Production.TransferBatch.handler(async ({ event, context }) => {
+    const from = String(event.params.from);
+    const to = String(event.params.to);
+    const ids = event.params.ids as readonly bigint[];
+    const values = event.params.values as readonly bigint[];
+
+    for (let i = 0; i < ids.length; i++) {
+        const productUuid = extractProductUuidFromTokenId(ids[i]);
+        const amount = values[i];
+
+        if (from !== ZERO_ADDRESS) {
+            await updateTokenBalance(context, event.chainId, from, productUuid, -amount);
+        }
+        if (to !== ZERO_ADDRESS) {
+            await updateTokenBalance(context, event.chainId, to, productUuid, amount);
+        }
     }
 });

@@ -56,6 +56,8 @@ contracts:
       - event: "FulfillmentRejected"
       - event: "FulfillmentCancelled"
       - event: "FulfillmentExpired"
+      - event: "TransferSingle"
+      - event: "TransferBatch"
 
 address_format: lowercase
 
