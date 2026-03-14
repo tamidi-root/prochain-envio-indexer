@@ -20,7 +20,7 @@ type Entity {
   blockNumber: BigInt!
 }
 
-# Soulbound product NFTs — products registered on-chain
+# Product NFTs — products registered on-chain, transferable between entities
 type Product {
   # id: chainId-tokenId
   id: ID!

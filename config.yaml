@@ -29,6 +29,10 @@ contracts:
         field_selection:
           transaction_fields:
             - hash
+      - event: "ProductTransferred"
+        field_selection:
+          transaction_fields:
+            - hash
   - name: Production
     abi_file_path: abis/Production.json
     handler: src/ProductionHandlers.ts

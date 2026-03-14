@@ -19,6 +19,21 @@ Product.ProductRegistered.handler(async ({ event, context }) => {
     });
 });
 
+Product.ProductTransferred.handler(async ({ event, context }) => {
+    const tokenId = BigInt.asUintN(128, BigInt(event.params.productUuid));
+    const id = toProductId(event.chainId, tokenId);
+
+    const existing = await context.Product.get(id);
+    if (!existing) {
+        return;
+    }
+
+    context.Product.set({
+        ...existing,
+        entity: String(event.params.toEntity).toLowerCase(),
+    });
+});
+
 Product.ProductMetadataUpdated.handler(async ({ event, context }) => {
     const tokenId = BigInt.asUintN(128, BigInt(event.params.productUuid));
     const id = toProductId(event.chainId, tokenId);

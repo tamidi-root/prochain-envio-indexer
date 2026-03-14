@@ -190,7 +190,7 @@
     },
     {
       "inputs": [],
-      "name": "SoulboundTransferDisabled",
+      "name": "TransferToNonEntity",
       "type": "error"
     },
     {
@@ -351,6 +351,31 @@
         }
       ],
       "name": "ProductRegistered",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "fromEntity",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "toEntity",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "bytes16",
+          "name": "productUuid",
+          "type": "bytes16"
+        }
+      ],
+      "name": "ProductTransferred",
       "type": "event"
     },
     {
@@ -812,6 +837,29 @@
         }
       ],
       "name": "transferOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "fromEntity",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "toEntity",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes16",
+          "name": "productUuid",
+          "type": "bytes16"
+        }
+      ],
+      "name": "transferProduct",
       "outputs": [],
       "stateMutability": "nonpayable",
       "type": "function"
