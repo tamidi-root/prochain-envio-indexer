@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=./node_modules/envio/evm.schema.json
 name: supply-chain-indexer
-description: Supply chain traceability indexer for Entity, Product, and Production contracts
+description: Supply chain traceability indexer for Entity, Product, Production, and Payment contracts
 
 unordered_multichain_mode: true
 
