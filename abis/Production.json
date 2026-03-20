@@ -410,9 +410,9 @@
         },
         {
           "indexed": true,
-          "internalType": "uint256",
-          "name": "orderId",
-          "type": "uint256"
+          "internalType": "bytes16",
+          "name": "orderUuid",
+          "type": "bytes16"
         },
         {
           "indexed": false,
@@ -461,9 +461,9 @@
       "inputs": [
         {
           "indexed": true,
-          "internalType": "uint256",
-          "name": "orderId",
-          "type": "uint256"
+          "internalType": "bytes16",
+          "name": "orderUuid",
+          "type": "bytes16"
         }
       ],
       "name": "OrderCancelled",
@@ -474,9 +474,9 @@
       "inputs": [
         {
           "indexed": true,
-          "internalType": "uint256",
-          "name": "orderId",
-          "type": "uint256"
+          "internalType": "bytes16",
+          "name": "orderUuid",
+          "type": "bytes16"
         },
         {
           "indexed": true,
@@ -489,12 +489,6 @@
           "internalType": "address",
           "name": "supplier",
           "type": "address"
-        },
-        {
-          "indexed": false,
-          "internalType": "bytes16",
-          "name": "orderUuid",
-          "type": "bytes16"
         },
         {
           "indexed": false,
@@ -846,9 +840,9 @@
           "type": "address"
         },
         {
-          "internalType": "uint256",
-          "name": "orderId",
-          "type": "uint256"
+          "internalType": "bytes16",
+          "name": "orderUuid",
+          "type": "bytes16"
         }
       ],
       "name": "cancelOrder",
@@ -892,13 +886,7 @@
         }
       ],
       "name": "createOrder",
-      "outputs": [
-        {
-          "internalType": "uint256",
-          "name": "orderId",
-          "type": "uint256"
-        }
-      ],
+      "outputs": [],
       "stateMutability": "nonpayable",
       "type": "function"
     },
@@ -987,9 +975,9 @@
       "name": "getFulfillment",
       "outputs": [
         {
-          "internalType": "uint256",
-          "name": "orderId",
-          "type": "uint256"
+          "internalType": "bytes16",
+          "name": "orderUuid",
+          "type": "bytes16"
         },
         {
           "internalType": "uint256[]",
@@ -1033,9 +1021,9 @@
     {
       "inputs": [
         {
-          "internalType": "uint256",
-          "name": "orderId",
-          "type": "uint256"
+          "internalType": "bytes16",
+          "name": "orderUuid",
+          "type": "bytes16"
         }
       ],
       "name": "getOrder",
@@ -1049,11 +1037,6 @@
           "internalType": "address",
           "name": "supplier",
           "type": "address"
-        },
-        {
-          "internalType": "bytes16",
-          "name": "orderUuid",
-          "type": "bytes16"
         },
         {
           "internalType": "uint256",
@@ -1077,9 +1060,9 @@
     {
       "inputs": [
         {
-          "internalType": "uint256",
-          "name": "orderId",
-          "type": "uint256"
+          "internalType": "bytes16",
+          "name": "orderUuid",
+          "type": "bytes16"
         },
         {
           "internalType": "uint256",
@@ -1098,6 +1081,25 @@
           "internalType": "uint256",
           "name": "quantity",
           "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes16[]",
+          "name": "orderUuids",
+          "type": "bytes16[]"
+        }
+      ],
+      "name": "getOrderStatuses",
+      "outputs": [
+        {
+          "internalType": "enum Production.OrderStatus[]",
+          "name": "",
+          "type": "uint8[]"
         }
       ],
       "stateMutability": "view",
@@ -1172,19 +1174,6 @@
     {
       "inputs": [],
       "name": "nextFulfillmentId",
-      "outputs": [
-        {
-          "internalType": "uint256",
-          "name": "",
-          "type": "uint256"
-        }
-      ],
-      "stateMutability": "view",
-      "type": "function"
-    },
-    {
-      "inputs": [],
-      "name": "nextOrderId",
       "outputs": [
         {
           "internalType": "uint256",
@@ -1367,9 +1356,9 @@
           "type": "address"
         },
         {
-          "internalType": "uint256",
-          "name": "orderId",
-          "type": "uint256"
+          "internalType": "bytes16",
+          "name": "orderUuid",
+          "type": "bytes16"
         },
         {
           "internalType": "uint256[]",
