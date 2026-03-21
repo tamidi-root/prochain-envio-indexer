@@ -55,8 +55,8 @@ export function toProductionBatchId(chainId: number, batchTokenId: bigint): stri
     return `${chainId}-${batchTokenId.toString()}`;
 }
 
-export function toOrderId(chainId: number, orderId: bigint): string {
-    return `${chainId}-${orderId.toString()}`;
+export function toOrderId(chainId: number, orderUuid: string): string {
+    return `${chainId}-${orderUuid}`;
 }
 
 export function toFulfillmentId(chainId: number, fulfillmentId: bigint): string {

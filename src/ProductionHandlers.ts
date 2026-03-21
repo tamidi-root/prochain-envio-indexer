@@ -58,9 +58,8 @@ Production.ProductionIngredients.handler(async ({ event, context }) => {
 //-- Order Events
 
 Production.OrderCreated.handler(async ({ event, context }) => {
-    const orderId = event.params.orderId;
-    const id = toOrderId(event.chainId, orderId);
     const orderUuid = bytes16ToUuid(String(event.params.orderUuid));
+    const id = toOrderId(event.chainId, orderUuid);
 
     const productUuids = (event.params.productUuids as readonly string[]).map((b) => bytes16ToUuid(b));
     const quantities = (event.params.quantities as readonly bigint[]).map((q) => q.toString());
@@ -68,7 +67,6 @@ Production.OrderCreated.handler(async ({ event, context }) => {
     context.Order.set({
         id,
         chainId: event.chainId,
-        orderId,
         consumer: String(event.params.consumer).toLowerCase(),
         supplier: String(event.params.supplier).toLowerCase(),
         orderUuid,
@@ -82,8 +80,8 @@ Production.OrderCreated.handler(async ({ event, context }) => {
 });
 
 Production.OrderCancelled.handler(async ({ event, context }) => {
-    const orderId = event.params.orderId;
-    const id = toOrderId(event.chainId, orderId);
+    const orderUuid = bytes16ToUuid(String(event.params.orderUuid));
+    const id = toOrderId(event.chainId, orderUuid);
 
     const existing = await context.Order.get(id);
     if (!existing) {
@@ -100,14 +98,14 @@ Production.OrderCancelled.handler(async ({ event, context }) => {
 
 Production.FulfillmentProposed.handler(async ({ event, context }) => {
     const fulfillmentId = event.params.fulfillmentId;
-    const orderId = event.params.orderId;
+    const orderUuid = bytes16ToUuid(String(event.params.orderUuid));
     const fId = toFulfillmentId(event.chainId, fulfillmentId);
 
     context.Fulfillment.set({
         id: fId,
         chainId: event.chainId,
         fulfillmentId,
-        orderId,
+        orderUuid,
         supplier: String(event.params.supplier).toLowerCase(),
         consumer: String(event.params.consumer).toLowerCase(),
         status: "proposed",
@@ -119,7 +117,7 @@ Production.FulfillmentProposed.handler(async ({ event, context }) => {
     });
 
     //-- Update order status to "proposed"
-    const oId = toOrderId(event.chainId, orderId);
+    const oId = toOrderId(event.chainId, orderUuid);
     const order = await context.Order.get(oId);
     if (order) {
         context.Order.set({
@@ -161,7 +159,7 @@ Production.FulfillmentAccepted.handler(async ({ event, context }) => {
     });
 
     //-- Update order status to "fulfilled"
-    const oId = toOrderId(event.chainId, existing.orderId);
+    const oId = toOrderId(event.chainId, existing.orderUuid);
     const order = await context.Order.get(oId);
     if (order) {
         context.Order.set({
@@ -186,7 +184,7 @@ Production.FulfillmentRejected.handler(async ({ event, context }) => {
     });
 
     //-- Revert order status to "open"
-    const oId = toOrderId(event.chainId, existing.orderId);
+    const oId = toOrderId(event.chainId, existing.orderUuid);
     const order = await context.Order.get(oId);
     if (order) {
         context.Order.set({
@@ -212,7 +210,7 @@ Production.FulfillmentCancelled.handler(async ({ event, context }) => {
     });
 
     //-- Revert order status to "open"
-    const oId = toOrderId(event.chainId, existing.orderId);
+    const oId = toOrderId(event.chainId, existing.orderUuid);
     const order = await context.Order.get(oId);
     if (order) {
         context.Order.set({
@@ -238,7 +236,7 @@ Production.FulfillmentExpired.handler(async ({ event, context }) => {
     });
 
     //-- Revert order status to "open"
-    const oId = toOrderId(event.chainId, existing.orderId);
+    const oId = toOrderId(event.chainId, existing.orderUuid);
     const order = await context.Order.get(oId);
     if (order) {
         context.Order.set({

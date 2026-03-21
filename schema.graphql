@@ -92,12 +92,10 @@ type TokenBalance {
 
 # On-chain orders — purchase requests from consumer to supplier
 type Order {
-  # id: chainId-orderId
+  # id: chainId-orderUuid
   id: ID!
   # chainId: chain ID where the order was created
   chainId: Int! @index
-  # orderId: on-chain order ID
-  orderId: BigInt! @index
   # consumer: entityAccountAddress of the consumer
   consumer: String! @index
   # supplier: entityAccountAddress of the supplier
@@ -126,8 +124,8 @@ type Fulfillment {
   chainId: Int! @index
   # fulfillmentId: on-chain fulfillment ID
   fulfillmentId: BigInt! @index
-  # orderId: on-chain order ID being fulfilled
-  orderId: BigInt! @index
+  # orderUuid: UUID of the order being fulfilled
+  orderUuid: String! @index
   # supplier: entityAccountAddress of the supplier
   supplier: String! @index
   # consumer: entityAccountAddress of the consumer
