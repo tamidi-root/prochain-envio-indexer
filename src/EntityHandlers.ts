@@ -32,6 +32,7 @@ Entity.EntityMetadataUpdated.handler(async ({ event, context }) => {
         metadataUri: event.params.metadataUri,
         name: event.params.name || existing.name,
         peerUrl: event.params.peerUrl,
+        txHash: event.transaction.hash,
         blockTimestamp: BigInt(event.block.timestamp),
         blockNumber: BigInt(event.block.number),
     });

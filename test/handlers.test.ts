@@ -94,8 +94,10 @@ describe("Entity Handlers", () => {
 
 describe("Product Handlers", () => {
     const entityAddress = Addresses.mockAddresses[0];
-    // A mock bytes32 product UUID (UUID in high 128 bits, zero-padded)
+    // A mock bytes16 product UUID (as bytes32 hex, zero-padded right)
     const productUuidBytes32 = "0x550e8400e29b41d4a71644665544000000000000000000000000000000000000";
+    // The handler uses BigInt.asUintN(128, ...) to get the lower 128 bits as tokenId
+    const productTokenId = BigInt.asUintN(128, BigInt(productUuidBytes32));
 
     describe("ProductRegistered", () => {
         it("should create Product with UUID conversion", async () => {
@@ -118,8 +120,7 @@ describe("Product Handlers", () => {
                 mockDb,
             });
 
-            const tokenId = BigInt(productUuidBytes32);
-            const productId = `${mockEvent.chainId}-${tokenId.toString()}`;
+            const productId = `${mockEvent.chainId}-${productTokenId.toString()}`;
             const product = result.entities.Product.get(productId);
 
             assert.ok(product, "Product should be created");
@@ -171,8 +172,7 @@ describe("Product Handlers", () => {
                 mockDb: dbAfterReg,
             });
 
-            const tokenId = BigInt(productUuidBytes32);
-            const productId = `${updateEvent.chainId}-${tokenId.toString()}`;
+            const productId = `${updateEvent.chainId}-${productTokenId.toString()}`;
             const product = result.entities.Product.get(productId);
 
             assert.ok(product, "Product should still exist");
@@ -187,6 +187,12 @@ describe("Production Handlers", () => {
     const consumerAddress = Addresses.mockAddresses[1];
     const supplierAddress = Addresses.mockAddresses[2];
 
+    // bytes16 values for orderUuid (as bytes32 hex with zero-padding)
+    const orderUuidBytes = "0x4444444444444444444444444444444400000000000000000000000000000000";
+    const orderUuidString = "44444444-4444-4444-4444-444444444444";
+    const orderUuidBytes2 = "0x6666666666666666666666666666666600000000000000000000000000000000";
+    const orderUuidString2 = "66666666-6666-6666-6666-666666666666";
+
     describe("ProductionExecuted", () => {
         it("should create ProductionBatch with correct data", async () => {
             const mockDb = MockDb.createMockDb();
@@ -200,6 +206,7 @@ describe("Production Handlers", () => {
                 inputTokenIds: [1n, 2n],
                 inputAmounts: [50n, 30n],
                 metadataUri: "ipfs://QmBatch1",
+                expirationDate: 0n,
                 mockEventData: {
                     block: { number: 5000, timestamp: 5000000 },
                     transaction: { hash: "0xprodexec" },
@@ -242,6 +249,7 @@ describe("Production Handlers", () => {
                 inputTokenIds: [1n],
                 inputAmounts: [50n],
                 metadataUri: "ipfs://QmBatch1",
+                expirationDate: 0n,
                 mockEventData: {
                     block: { number: 5000, timestamp: 5000000 },
                     transaction: { hash: "0xprodexec" },
@@ -286,10 +294,9 @@ describe("Production Handlers", () => {
 
             //-- Create order
             const createEvent = Production.OrderCreated.createMockEvent({
-                orderId: 1n,
+                orderUuid: orderUuidBytes,
                 consumer: consumerAddress,
                 supplier: supplierAddress,
-                orderUuid: "0x4444444444444444444444444444444400000000000000000000000000000000",
                 productUuids: ["0x5555555555555555555555555555555500000000000000000000000000000000"],
                 quantities: [10n],
                 mockEventData: {
@@ -304,18 +311,18 @@ describe("Production Handlers", () => {
                 mockDb,
             });
 
-            const orderId = `${createEvent.chainId}-1`;
+            const orderId = `${createEvent.chainId}-${orderUuidString}`;
             let order = dbAfterCreate.entities.Order.get(orderId);
 
             assert.ok(order, "Order should be created");
             assert.equal(order.status, "open");
-            assert.equal(order.orderUuid, "44444444-4444-4444-4444-444444444444");
+            assert.equal(order.orderUuid, orderUuidString);
             assert.equal(order.consumer, consumerAddress.toLowerCase());
             assert.equal(order.supplier, supplierAddress.toLowerCase());
 
             //-- Cancel order
             const cancelEvent = Production.OrderCancelled.createMockEvent({
-                orderId: 1n,
+                orderUuid: orderUuidBytes,
                 mockEventData: {
                     block: { number: 7000, timestamp: 7000000 },
                     logIndex: 0,
@@ -339,10 +346,9 @@ describe("Production Handlers", () => {
 
             //-- Create order first
             const createEvent = Production.OrderCreated.createMockEvent({
-                orderId: 1n,
+                orderUuid: orderUuidBytes,
                 consumer: consumerAddress,
                 supplier: supplierAddress,
-                orderUuid: "0x4444444444444444444444444444444400000000000000000000000000000000",
                 productUuids: ["0x5555555555555555555555555555555500000000000000000000000000000000"],
                 quantities: [10n],
                 mockEventData: {
@@ -360,7 +366,7 @@ describe("Production Handlers", () => {
             //-- Propose fulfillment
             const proposeEvent = Production.FulfillmentProposed.createMockEvent({
                 fulfillmentId: 1n,
-                orderId: 1n,
+                orderUuid: orderUuidBytes,
                 supplier: supplierAddress,
                 consumer: consumerAddress,
                 mockEventData: {
@@ -379,10 +385,10 @@ describe("Production Handlers", () => {
             let fulfillment = db.entities.Fulfillment.get(fulfillmentId);
             assert.ok(fulfillment, "Fulfillment should be created");
             assert.equal(fulfillment.status, "proposed");
-            assert.equal(fulfillment.orderId, 1n);
+            assert.equal(fulfillment.orderUuid, orderUuidString);
 
             //-- Check order updated to "proposed"
-            const orderId = `${proposeEvent.chainId}-1`;
+            const orderId = `${proposeEvent.chainId}-${orderUuidString}`;
             let order = db.entities.Order.get(orderId);
             assert.ok(order);
             assert.equal(order.status, "proposed");
@@ -438,10 +444,9 @@ describe("Production Handlers", () => {
 
             //-- Create order
             const createEvent = Production.OrderCreated.createMockEvent({
-                orderId: 2n,
+                orderUuid: orderUuidBytes2,
                 consumer: consumerAddress,
                 supplier: supplierAddress,
-                orderUuid: "0x6666666666666666666666666666666600000000000000000000000000000000",
                 productUuids: ["0x7777777777777777777777777777777700000000000000000000000000000000"],
                 quantities: [5n],
                 mockEventData: {
@@ -459,7 +464,7 @@ describe("Production Handlers", () => {
             //-- Propose fulfillment
             const proposeEvent = Production.FulfillmentProposed.createMockEvent({
                 fulfillmentId: 2n,
-                orderId: 2n,
+                orderUuid: orderUuidBytes2,
                 supplier: supplierAddress,
                 consumer: consumerAddress,
                 mockEventData: {
@@ -493,7 +498,7 @@ describe("Production Handlers", () => {
             assert.ok(fulfillment);
             assert.equal(fulfillment.status, "rejected");
 
-            const orderId = `${rejectEvent.chainId}-2`;
+            const orderId = `${rejectEvent.chainId}-${orderUuidString2}`;
             const order = db.entities.Order.get(orderId);
             assert.ok(order);
             assert.equal(order.status, "open");
