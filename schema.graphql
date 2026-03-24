@@ -143,3 +143,39 @@ type Fulfillment {
   # blockTimestamp: when the fulfillment was proposed
   blockTimestamp: BigInt! @index
 }
+
+# Payment collections — tokens burned when performing on-chain actions
+type PaymentCollection {
+  # id: chainId-txHash-logIndex
+  id: ID!
+  # chainId: chain ID where the payment was collected
+  chainId: Int! @index
+  # payer: address that paid (indexed for lookups)
+  payer: String! @index
+  # action: ActionType enum value (0=RegisterEntity, 1=RegisterProduct, 2=CreateOrder, 3=FulfillOrder, 4=UpdateEntityMeta, 5=UpdateProductMeta, 6=CreateProduction)
+  action: Int! @index
+  # amount: tokens burned (6 decimals)
+  amount: BigInt!
+  # txHash: transaction hash
+  txHash: String!
+  # blockTimestamp: when the payment was collected
+  blockTimestamp: BigInt! @index
+}
+
+# Token mints — SCT tokens minted to addresses
+type TokenMint {
+  # id: chainId-txHash-logIndex
+  id: ID!
+  # chainId: chain ID where the mint occurred
+  chainId: Int! @index
+  # recipient: address tokens were minted to (indexed for lookups)
+  recipient: String! @index
+  # amount: tokens minted (6 decimals)
+  amount: BigInt!
+  # paymentReference: external reference (e.g. Stripe payment ID)
+  paymentReference: String!
+  # txHash: transaction hash
+  txHash: String!
+  # blockTimestamp: when the mint occurred
+  blockTimestamp: BigInt! @index
+}
