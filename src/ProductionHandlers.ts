@@ -9,6 +9,7 @@ import {
     toTokenBalanceId,
     extractProductUuidFromTokenId,
 } from "./utils";
+import { recordProduction } from "./StatsHelpers";
 
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 
@@ -19,11 +20,15 @@ Production.ProductionExecuted.handler(async ({ event, context }) => {
     const id = toProductionBatchId(event.chainId, batchTokenId);
     const productionUuid = bytes16ToUuid(String(event.params.productionUuid));
     const productUuid = bytes16ToUuid(String(event.params.productUuid));
+    const producer = String(event.params.producer).toLowerCase();
+
+    //-- Count each batch once, even if the event were ever delivered twice.
+    const isNew = !(await context.ProductionBatch.get(id));
 
     context.ProductionBatch.set({
         id,
         chainId: event.chainId,
-        entity: String(event.params.producer).toLowerCase(),
+        entity: producer,
         productionUuid,
         productUuid,
         batchTokenId,
@@ -32,10 +37,21 @@ Production.ProductionExecuted.handler(async ({ event, context }) => {
         inputTokenIds: bigintArrayToJson(event.params.inputTokenIds),
         inputAmounts: bigintArrayToJson(event.params.inputAmounts),
         inputIngredientUuids: "[]",
+        inputCount: event.params.inputTokenIds.length,
         expirationDate: BigInt(event.params.expirationDate),
         txHash: event.transaction.hash,
         blockTimestamp: BigInt(event.block.timestamp),
     });
+
+    if (isNew) {
+        await recordProduction(context, {
+            chainId: event.chainId,
+            entity: producer,
+            productUuid,
+            quantity: event.params.quantity,
+            blockTimestamp: event.block.timestamp,
+        });
+    }
 });
 
 Production.ProductionIngredients.handler(async ({ event, context }) => {

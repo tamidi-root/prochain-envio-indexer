@@ -66,10 +66,12 @@ type ProductionBatch {
   inputAmounts: String!
   # inputIngredientUuids: UUIDs of input ingredients (from ProductionIngredients event)
   inputIngredientUuids: String!
+  # inputCount: number of consumed input batches (0 = raw production); filterable, unlike the JSON arrays
+  inputCount: Int! @index
   # expirationDate: unix timestamp (seconds), 0 = no expiry
-  expirationDate: BigInt!
-  # txHash: transaction hash
-  txHash: String!
+  expirationDate: BigInt! @index
+  # txHash: transaction hash (indexed for explorer search)
+  txHash: String! @index
   # blockTimestamp: when the production occurred
   blockTimestamp: BigInt! @index
 }
@@ -178,4 +180,93 @@ type TokenMint {
   txHash: String!
   # blockTimestamp: when the mint occurred
   blockTimestamp: BigInt! @index
+}
+
+# ---------------------------------------------------------------------------
+# Explorer statistics — pre-aggregated counters, because the hosted indexer does
+# not expose _aggregate queries. All are keyed per chain so testnet and mainnet
+# never mix. Days are UTC calendar days: day = floor(blockTimestamp / 86400).
+# ---------------------------------------------------------------------------
+
+# Chain-wide totals — one row per chain
+type GlobalStats {
+  # id: chainId
+  id: ID!
+  chainId: Int! @index
+  # productionCount: number of ProductionBatch records
+  productionCount: Int!
+  # unitsProduced: sum of ProductionBatch.quantity
+  unitsProduced: BigInt!
+  # producerCount: entities that produced at least once
+  producerCount: Int!
+  # productCount: registered products
+  productCount: Int!
+  # entityCount: registered entities
+  entityCount: Int!
+  # lastProductionAt: blockTimestamp of the most recent production
+  lastProductionAt: BigInt!
+}
+
+# Per-day totals — drives the sparkline and the "last 24h / this week" deltas
+type DailyStats {
+  # id: chainId-day
+  id: ID!
+  chainId: Int! @index
+  # day: days since unix epoch (UTC)
+  day: Int! @index
+  # dayStart: unix timestamp (seconds) of 00:00 UTC of this day
+  dayStart: BigInt! @index
+  productionCount: Int!
+  unitsProduced: BigInt!
+  # activeProducers: distinct entities that produced on this day
+  activeProducers: Int!
+  # newProducts: products registered on this day
+  newProducts: Int!
+  # newEntities: entities registered on this day
+  newEntities: Int!
+}
+
+# All-time totals per producer — "Top producers (all time)", producer pages
+type EntityStats {
+  # id: chainId-entityAddress
+  id: ID!
+  chainId: Int! @index
+  entity: String! @index
+  productionCount: Int! @index
+  unitsProduced: BigInt!
+  firstProductionAt: BigInt!
+  lastProductionAt: BigInt! @index
+}
+
+# All-time totals per product — "Most produced (all time)", product pages
+type ProductStats {
+  # id: chainId-productUuid
+  id: ID!
+  chainId: Int! @index
+  productUuid: String! @index
+  productionCount: Int! @index
+  unitsProduced: BigInt!
+  lastProductionAt: BigInt! @index
+}
+
+# Per-day totals per producer — sum the last N days client-side for "Top producers · 30d"
+type DailyEntityStats {
+  # id: chainId-day-entityAddress
+  id: ID!
+  chainId: Int! @index
+  day: Int! @index
+  entity: String! @index
+  productionCount: Int!
+  unitsProduced: BigInt!
+}
+
+# Per-day totals per product — sum the last N days client-side for "Most produced · 30d"
+type DailyProductStats {
+  # id: chainId-day-productUuid
+  id: ID!
+  chainId: Int! @index
+  day: Int! @index
+  productUuid: String! @index
+  productionCount: Int!
+  unitsProduced: BigInt!
 }

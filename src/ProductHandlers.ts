@@ -1,10 +1,12 @@
 import { Product } from "generated";
 import { bytes16ToUuid, toProductId } from "./utils";
+import { recordProductRegistered } from "./StatsHelpers";
 
 Product.ProductRegistered.handler(async ({ event, context }) => {
     const productUuid = bytes16ToUuid(String(event.params.productUuid));
     const tokenId = BigInt.asUintN(128, BigInt(event.params.productUuid));
     const id = toProductId(event.chainId, tokenId);
+    const isNew = !(await context.Product.get(id));
 
     context.Product.set({
         id,
@@ -17,6 +19,10 @@ Product.ProductRegistered.handler(async ({ event, context }) => {
         txHash: event.transaction.hash,
         blockTimestamp: BigInt(event.block.timestamp),
     });
+
+    if (isNew) {
+        await recordProductRegistered(context, event.chainId, event.block.timestamp);
+    }
 });
 
 Product.ProductTransferred.handler(async ({ event, context }) => {

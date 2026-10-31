@@ -1,9 +1,11 @@
 import { Entity } from "generated";
 import { toEntityId } from "./utils";
+import { recordEntityRegistered } from "./StatsHelpers";
 
 Entity.EntityRegistered.handler(async ({ event, context }) => {
     const entityAddress = String(event.params.entity).toLowerCase();
     const id = toEntityId(entityAddress);
+    const isNew = !(await context.Entity.get(id));
 
     context.Entity.set({
         id,
@@ -16,6 +18,10 @@ Entity.EntityRegistered.handler(async ({ event, context }) => {
         blockTimestamp: BigInt(event.block.timestamp),
         blockNumber: BigInt(event.block.number),
     });
+
+    if (isNew) {
+        await recordEntityRegistered(context, event.chainId, event.block.timestamp);
+    }
 });
 
 Entity.EntityMetadataUpdated.handler(async ({ event, context }) => {
