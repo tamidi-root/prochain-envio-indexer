@@ -8,6 +8,7 @@ import {
     toFulfillmentId,
     toTokenBalanceId,
     extractProductUuidFromTokenId,
+    toProductionRunId,
 } from "./utils";
 import { recordProduction } from "./StatsHelpers";
 
@@ -23,7 +24,8 @@ Production.ProductionExecuted.handler(async ({ event, context }) => {
     const producer = String(event.params.producer).toLowerCase();
 
     //-- Count each batch once, even if the event were ever delivered twice.
-    const isNew = !(await context.ProductionBatch.get(id));
+    const existing = await context.ProductionBatch.get(id);
+    const isNew = !existing;
 
     context.ProductionBatch.set({
         id,
@@ -39,6 +41,13 @@ Production.ProductionExecuted.handler(async ({ event, context }) => {
         inputIngredientUuids: "[]",
         inputCount: event.params.inputTokenIds.length,
         expirationDate: BigInt(event.params.expirationDate),
+        runUuid: undefined,
+        usedTokenIds: "[]",
+        usedAmounts: "[]",
+        burnedAmount: existing?.burnedAmount ?? 0n,
+        useCount: existing?.useCount ?? 0,
+        usedAmount: existing?.usedAmount ?? 0n,
+        lastUsedAt: existing?.lastUsedAt,
         txHash: event.transaction.hash,
         blockTimestamp: BigInt(event.block.timestamp),
     });
@@ -69,6 +78,126 @@ Production.ProductionIngredients.handler(async ({ event, context }) => {
         ...existing,
         inputIngredientUuids: bytes16ArrayToUuidJson(uuids),
     });
+});
+
+//-- Production runs (produceRun): any inputs, one or more outputs. RunExecuted comes first in the transaction,
+//-- then one RunOutputMinted per output, so each output reads its inputs from the run.
+
+const ZERO_UUID = "0x" + "0".repeat(32);
+
+Production.RunExecuted.handler(async ({ event, context }) => {
+    const runUuid = bytes16ToUuid(String(event.params.runUuid));
+    const entity = String(event.params.producer).toLowerCase();
+    const inputs = event.params.inputs;
+    const consumed = inputs.filter(([, , consume]) => consume);
+    const used = inputs.filter(([, , consume]) => !consume);
+
+    context.ProductionRun.set({
+        id: toProductionRunId(event.chainId, runUuid),
+        chainId: event.chainId,
+        runUuid,
+        entity,
+        consumedTokenIds: bigintArrayToJson(consumed.map(([tokenId]) => tokenId)),
+        consumedAmounts: bigintArrayToJson(consumed.map(([, amount]) => amount)),
+        usedTokenIds: bigintArrayToJson(used.map(([tokenId]) => tokenId)),
+        usedAmounts: bigintArrayToJson(used.map(([, amount]) => amount)),
+        inputIngredientUuids: bytes16ArrayToUuidJson(consumed.map(([, , , ingredient]) => ingredient || ZERO_UUID)),
+        outputCount: Number(event.params.outputCount),
+        txHash: event.transaction.hash,
+        blockTimestamp: BigInt(event.block.timestamp),
+    });
+
+    //-- Usage of each used lot (an asset): one LotUse per use, and running totals on the lot itself
+    for (let i = 0; i < inputs.length; i++) {
+        const [tokenId, amount, consume] = inputs[i];
+        if (consume) continue;
+        context.LotUse.set({
+            id: `${event.chainId}-${runUuid}-${i}`,
+            chainId: event.chainId,
+            lotTokenId: tokenId,
+            entity,
+            runUuid,
+            amount,
+            blockTimestamp: BigInt(event.block.timestamp),
+        });
+        const lotId = toProductionBatchId(event.chainId, tokenId);
+        const lot = await context.ProductionBatch.get(lotId);
+        if (lot) {
+            context.ProductionBatch.set({
+                ...lot,
+                useCount: lot.useCount + 1,
+                usedAmount: lot.usedAmount + amount,
+                lastUsedAt: BigInt(event.block.timestamp),
+            });
+        }
+    }
+});
+
+Production.RunOutputMinted.handler(async ({ event, context }) => {
+    const batchTokenId = event.params.batchTokenId;
+    const id = toProductionBatchId(event.chainId, batchTokenId);
+    const runUuid = bytes16ToUuid(String(event.params.runUuid));
+    const productUuid = bytes16ToUuid(String(event.params.productUuid));
+    const producer = String(event.params.producer).toLowerCase();
+    const run = await context.ProductionRun.get(toProductionRunId(event.chainId, runUuid));
+
+    const existing = await context.ProductionBatch.get(id);
+    const consumedIds: string[] = JSON.parse(run?.consumedTokenIds ?? "[]");
+
+    context.ProductionBatch.set({
+        id,
+        chainId: event.chainId,
+        entity: producer,
+        productionUuid: bytes16ToUuid(String(event.params.productionUuid)),
+        productUuid,
+        batchTokenId,
+        quantity: event.params.quantity,
+        metadataUri: event.params.metadataUri,
+        inputTokenIds: run?.consumedTokenIds ?? "[]",
+        inputAmounts: run?.consumedAmounts ?? "[]",
+        inputIngredientUuids: run?.inputIngredientUuids ?? "[]",
+        inputCount: consumedIds.length,
+        expirationDate: BigInt(event.params.expirationDate),
+        runUuid,
+        usedTokenIds: run?.usedTokenIds ?? "[]",
+        usedAmounts: run?.usedAmounts ?? "[]",
+        burnedAmount: existing?.burnedAmount ?? 0n,
+        useCount: existing?.useCount ?? 0,
+        usedAmount: existing?.usedAmount ?? 0n,
+        lastUsedAt: existing?.lastUsedAt,
+        txHash: event.transaction.hash,
+        blockTimestamp: BigInt(event.block.timestamp),
+    });
+
+    if (!existing) {
+        await recordProduction(context, {
+            chainId: event.chainId,
+            entity: producer,
+            productUuid,
+            quantity: event.params.quantity,
+            blockTimestamp: event.block.timestamp,
+        });
+    }
+});
+
+Production.LotsBurned.handler(async ({ event, context }) => {
+    const entity = String(event.params.entity).toLowerCase();
+    const { tokenIds, amounts } = event.params;
+    for (let i = 0; i < tokenIds.length; i++) {
+        context.LotBurn.set({
+            id: `${event.chainId}-${event.transaction.hash}-${event.logIndex}-${i}`,
+            chainId: event.chainId,
+            entity,
+            lotTokenId: tokenIds[i],
+            amount: amounts[i],
+            reason: Number(event.params.reason),
+            note: event.params.note,
+            txHash: event.transaction.hash,
+            blockTimestamp: BigInt(event.block.timestamp),
+        });
+        const lot = await context.ProductionBatch.get(toProductionBatchId(event.chainId, tokenIds[i]));
+        if (lot) context.ProductionBatch.set({ ...lot, burnedAmount: lot.burnedAmount + amounts[i] });
+    }
 });
 
 //-- Order Events

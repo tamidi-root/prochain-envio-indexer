@@ -36,6 +36,8 @@ type Product {
   metadataUri: String!
   # name: product name (from event params)
   name: String @index
+  # kind: 0 = Goods, 1 = Asset (machine, tool, plot, tree); assets are only ever used, never consumed
+  kind: Int! @index
   # txHash: transaction hash of registration
   txHash: String!
   # blockTimestamp: when the product was registered
@@ -70,9 +72,69 @@ type ProductionBatch {
   inputCount: Int! @index
   # expirationDate: unix timestamp (seconds), 0 = no expiry
   expirationDate: BigInt! @index
+  # runUuid: the multi-output run that minted this batch (produceRun); null for single-output produce
+  runUuid: String @index
+  # usedTokenIds / usedAmounts: JSON arrays of lots used but not consumed (machines, plots, crate pools)
+  usedTokenIds: String!
+  usedAmounts: String!
+  # burnedAmount: total burned outside production (burnLots), any reason
+  burnedAmount: BigInt!
+  # useCount / usedAmount / lastUsedAt: how often this lot was used (not consumed) as an input; meaningful for assets
+  useCount: Int! @index
+  usedAmount: BigInt!
+  lastUsedAt: BigInt
   # txHash: transaction hash (indexed for explorer search)
   txHash: String! @index
   # blockTimestamp: when the production occurred
+  blockTimestamp: BigInt! @index
+}
+
+# Production runs — one per produceRun call (any inputs, one or more output batches)
+type ProductionRun {
+  # id: chainId-runUuid
+  id: ID!
+  chainId: Int! @index
+  runUuid: String! @index
+  # entity: entityAccountAddress that ran it
+  entity: String! @index
+  # consumedTokenIds / consumedAmounts: JSON arrays of lots burned by the run
+  consumedTokenIds: String!
+  consumedAmounts: String!
+  # usedTokenIds / usedAmounts: JSON arrays of lots used, not burned
+  usedTokenIds: String!
+  usedAmounts: String!
+  # inputIngredientUuids: JSON array of recipe ingredient UUIDs of the consumed inputs, aligned with consumedTokenIds
+  inputIngredientUuids: String!
+  outputCount: Int!
+  txHash: String! @index
+  blockTimestamp: BigInt! @index
+}
+
+# Asset uses — one per used (not consumed) input of a run; "runs that used machine M between t1 and t2"
+type LotUse {
+  # id: chainId-runUuid-inputIndex
+  id: ID!
+  chainId: Int! @index
+  # lotTokenId: the used lot's ERC1155 token ID
+  lotTokenId: BigInt! @index
+  entity: String! @index
+  runUuid: String! @index
+  amount: BigInt!
+  blockTimestamp: BigInt! @index
+}
+
+# Burns outside production — defects, sales to non-entities (SoldOffChain), disposed assets
+type LotBurn {
+  # id: chainId-txHash-logIndex-position
+  id: ID!
+  chainId: Int! @index
+  entity: String! @index
+  lotTokenId: BigInt! @index
+  amount: BigInt!
+  # reason: 0=Defect, 1=Spoilage, 2=Sample, 3=Correction, 4=TransitLoss, 5=SoldOffChain, 6=Disposed, 7=Other
+  reason: Int! @index
+  note: String!
+  txHash: String!
   blockTimestamp: BigInt! @index
 }
 

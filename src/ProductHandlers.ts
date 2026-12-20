@@ -6,7 +6,8 @@ Product.ProductRegistered.handler(async ({ event, context }) => {
     const productUuid = bytes16ToUuid(String(event.params.productUuid));
     const tokenId = BigInt.asUintN(128, BigInt(event.params.productUuid));
     const id = toProductId(event.chainId, tokenId);
-    const isNew = !(await context.Product.get(id));
+    const existing = await context.Product.get(id);
+    const isNew = !existing;
 
     context.Product.set({
         id,
@@ -16,6 +17,7 @@ Product.ProductRegistered.handler(async ({ event, context }) => {
         tokenId,
         metadataUri: event.params.metadataUri,
         name: event.params.name || undefined,
+        kind: existing?.kind ?? 0,
         txHash: event.transaction.hash,
         blockTimestamp: BigInt(event.block.timestamp),
     });
@@ -53,5 +55,20 @@ Product.ProductMetadataUpdated.handler(async ({ event, context }) => {
         ...existing,
         metadataUri: event.params.metadataUri,
         name: event.params.name || existing.name,
+    });
+});
+
+Product.ProductKindSet.handler(async ({ event, context }) => {
+    const tokenId = BigInt.asUintN(128, BigInt(event.params.productUuid));
+    const id = toProductId(event.chainId, tokenId);
+
+    const existing = await context.Product.get(id);
+    if (!existing) {
+        return;
+    }
+
+    context.Product.set({
+        ...existing,
+        kind: Number(event.params.kind),
     });
 });

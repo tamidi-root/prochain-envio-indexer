@@ -33,6 +33,7 @@ contracts:
         field_selection:
           transaction_fields:
             - hash
+      - event: "ProductKindSet"
   - name: PaymentProcessor
     abi_file_path: abis/PaymentProcessor.json
     handler: src/PaymentHandlers.ts
@@ -58,6 +59,18 @@ contracts:
           transaction_fields:
             - hash
       - event: "ProductionIngredients"
+      - event: "RunExecuted"
+        field_selection:
+          transaction_fields:
+            - hash
+      - event: "RunOutputMinted"
+        field_selection:
+          transaction_fields:
+            - hash
+      - event: "LotsBurned"
+        field_selection:
+          transaction_fields:
+            - hash
       - event: "OrderCreated"
         field_selection:
           transaction_fields:
