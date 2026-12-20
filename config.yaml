@@ -103,7 +103,7 @@ networks:
       - name: PaymentProcessor
         address: "0x988b7557749Fa726bDbDC4436B7d80BD96efD932"
       - name: SupplyChainToken
-        address: "0xaCD670Ef31C11f9EB1A7346F9605142e58df216D"
+        address: "0x769e407516137f16517d9C5F2c91d09A972676bB"
   - id: 8453 # Base Mainnet
     start_block: 43802449
     contracts:
